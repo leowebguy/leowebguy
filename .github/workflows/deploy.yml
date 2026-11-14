@@ -44,7 +44,9 @@ jobs:
 
       - uses: actions/deploy-pages@v5
 
-      - run: |
+      - name: console
+        if: always()
+        run: |
           curl -X POST "https://console.leowebguy.com/api/workflows" \
             -H "Authorization: Bearer ${{ secrets.CONSOLE_API_KEY }}" \
             -H "Content-Type: application/json" \
