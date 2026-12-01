@@ -1,6 +1,5 @@
 {
   "name": "leowebguy",
-  "description": "",
   "author": {
     "name": "Leo Leoncio",
     "email": "leowebguy@gmail.com",
@@ -10,6 +9,12 @@
   "private": true,
   "type": "module",
   "license": "proprietary",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
   "dependencies": {
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",
@@ -27,13 +32,7 @@
     "sass": "^1.102.0",
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0",
+    "vite": "^8.3.3",
     "vitest": "^4.1.11"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
   }
 }
