@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
-import { ContactFormData } from '../types';
+import rawContactContent from '../content/contact.json';
+import { ContactContent, ContactFormData } from '../types';
 import { sendEmail } from '../services/email';
+
+const contactContent: ContactContent = rawContactContent;
 
 interface ContactModalProps {
     isOpen: boolean;
     onClose: () => void;
+}
+
+function renderMultilineText(text: string): React.ReactNode {
+    const lines = text.split('\n');
+    return lines.map((line, index) => (
+        <React.Fragment key={index}>
+            {index > 0 && <br/>}
+            {line}
+        </React.Fragment>
+    ));
 }
 
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
@@ -59,12 +72,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
             <div className="bg-slate-800 border border-slate-700 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden">
                 <form name="contact" onSubmit={handleSubmit}>
                     <div className="flex items-center justify-between p-4 bg-slate-900 border-b border-slate-700">
-                        <h4 className="text-lg font-semibold text-slate-100">Reach out</h4>
+                        <h4 className="text-lg font-semibold text-slate-100">{contactContent.title}</h4>
                         <button
                             type="button"
                             onClick={onClose}
                             className="text-slate-400 hover:text-slate-100 transition-colors p-1 rounded-lg"
-                            aria-label="Close"
+                            aria-label={contactContent.closeAriaLabel}
                         >
                             <X className="w-5 h-5"/>
                         </button>
@@ -75,7 +88,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                                 type="text"
                                 name="name"
                                 className="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-                                placeholder="Name (required)"
+                                placeholder={contactContent.namePlaceholder}
                                 maxLength={60}
                                 autoComplete="name"
                                 value={formState.name}
@@ -86,7 +99,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                                 type="email"
                                 name="email"
                                 className="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-                                placeholder="Email (required)"
+                                placeholder={contactContent.emailPlaceholder}
                                 autoComplete="email"
                                 value={formState.email}
                                 onChange={handleInputChange}
@@ -96,7 +109,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                                 type="tel"
                                 name="phone"
                                 className="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-                                placeholder="Phone"
+                                placeholder={contactContent.phonePlaceholder}
                                 autoComplete="tel"
                                 value={formState.phone}
                                 onChange={handleInputChange}
@@ -115,7 +128,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                                 name="msg"
                                 className="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all resize-none"
                                 rows={5}
-                                placeholder="Your message here (required)"
+                                placeholder={contactContent.messagePlaceholder}
                                 maxLength={255}
                                 value={formState.msg}
                                 onChange={handleInputChange}
@@ -128,7 +141,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                                     disabled={status === 'submitting'}
                                     className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-800 transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    {status === 'submitting' ? 'Sending...' : 'Send'}
+                                    {status === 'submitting' ? contactContent.submittingLabel : contactContent.submitLabel}
                                 </button>
                             </div>
                         </fieldset>
@@ -136,13 +149,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                         {status === 'success' && (
                             <div
                                 className="p-4 mt-4 bg-emerald-950/60 border border-emerald-700/60 rounded-lg text-emerald-200 text-sm">
-                                Thanks for your message!<br/>I'll reach out as soon as possible
+                                {renderMultilineText(contactContent.successMessage)}
                             </div>
                         )}
 
                         {status === 'error' && (
                             <div className="p-4 mt-4 bg-amber-950/60 border border-amber-700/60 rounded-lg text-amber-200 text-sm">
-                                Sorry, something went wrong. Please send an email to leowebguy@gmail.com
+                                {renderMultilineText(contactContent.errorMessage)}
                             </div>
                         )}
                     </div>

@@ -1,1 +1,63 @@
-...
+# Objective
+Integrate **self-hosted Sveltia CMS** (`https://sveltiacms.app/docs`) into this existing GitHub Pages website so non-technical editors can manage all site copy and images via an `/admin/` route backed by Git commits—without touching code, layouts, navigation menus, or styling.
+
+## Project Tech Stack
+- **Framework:** React 19 (Single Page Application)
+- **Build Tool & Bundler:** Vite 6
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **CMS:** Self-Hosted Sveltia CMS (`@sveltia/cms` bundled locally or served from `/admin/`)
+- **Hosting:** GitHub Pages
+
+---
+
+## Core Requirements & Constraints
+1. **Strict Content & Image Scope Only:**
+   - Expose **only** text content and media assets in the Sveltia CMS configuration (`public/admin/config.yml`).
+   - **Do NOT** include layout controls, CSS/Tailwind classes, color pickers, theme settings, or navigation menu structures in the CMS.
+2. **Managed Content Domains:**
+   - Audit the existing React components and extract hardcoded copy and image paths into structured JSON files for:
+     - **Page Content** (titles, subtitles, body paragraphs, FAQs/testimonials if present).
+     - **Images** (body photos, logos/icons).
+3. **Self-Hosted Sveltia CMS Architecture (Vite 6 + GitHub Pages):**
+   - Self-host Sveltia CMS within the repository so `/admin/` serves the CMS UI without external SaaS dependencies.
+   - Install `@sveltia/cms` via npm (`pnpm add -D @sveltia/cms` or `npm install -D @sveltia/cms`) and bundle it into the `/admin/` entry point so there is no reliance on third-party CDNs at runtime.
+   - Configure `public/admin/config.yml` with the `github` backend (`repo`, `branch`, `base_url` for the GitHub OAuth proxy) and `local_backend: true` (or Sveltia's native File System Access API local workflow) for seamless local development.
+4. **Vite 6 & GitHub Pages Asset Compatibility:**
+   - Configure Sveltia CMS media paths so uploaded images are saved to `public/images` (`media_folder: "public/images"`, `public_folder: "/images"`) and resolve properly in both local dev (`http://localhost:3000/`) and production GitHub Pages subpath builds (`https://leowebguy.com`) using `import.meta.env.BASE_URL`.
+
+---
+
+## Step-by-Step Implementation Tasks
+
+### 1. Audit & Extract Hardcoded Content
+- Scan `src/` for all hardcoded strings, store details, operating hours, and image references.
+- Create a clean `src/content/` directory with structured JSON files (e.g., `src/content/home.json`, plus any additional page/section files found in the app).
+- Populate these JSON files with the **exact existing copy and image paths** from the current site so zero visual or textual regressions occur.
+
+### 2. Self-Host Sveltia CMS (`/admin/`)
+- Install `@sveltia/cms` as a project dependency and create a dedicated admin entry (`admin/index.html` + `admin/main.ts` importing `@sveltia/cms`) configured in `vite.config.ts` via `build.rollupOptions.input` so `vite build` outputs both the main SPA and `dist/admin/index.html`.
+- Ensure SPA client-side routing (if React Router is used) does not hijack or overwrite `/admin/`.
+- Create `public/admin/config.yml` adhering to Sveltia CMS's configuration schema:
+  - Configure `backend` (`name: github`, `repo: <OWNER>/<REPO>`, `branch: main`, `base_url: <OAUTH_WORKER_URL>`).
+  - Configure `media_folder: "public/images"` and `public_folder: "/images"`.
+  - Define `collections` using `files` entries mapped to each JSON file in `src/content/`.
+  - Use clear `label` names, `hint` helper text, and appropriate widgets (`string`, `text`, `markdown`, `image`, `object`, `list`, `boolean`) strictly for content and images.
+
+### 3. Refactor React 19 Components to Consume Content
+- Update existing React components to import and render data from `src/content/*.json`.
+- Create a utility helper (e.g., `src/utils/resolveAssetUrl.ts`) that prefixes CMS image paths (`/images/...`) with `import.meta.env.BASE_URL` cleanly so images resolve in both local dev and GitHub Pages subpath deployments.
+- Preserve all existing Tailwind CSS v4 classes, component structure, animations, and responsive layouts untouched.
+
+### 4. Verify Build & Deployment
+- Ensure `npm run build` / `pnpm build` (Vite 6 production build) compiles cleanly with zero TypeScript or bundling errors and outputs both `/` and `/admin/`.
+- Confirm that `.github/workflows/` (if present) triggers a GitHub Pages rebuild on commits to the default branch so edits published in Sveltia CMS automatically deploy.
+
+---
+
+## Deliverables
+1. Self-hosted Sveltia CMS entry (`admin/index.html`, `admin/main.ts`) wired into `vite.config.ts`.
+2. `public/admin/config.yml` configured strictly for content and image management.
+3. Extracted content files in `src/content/*.json` pre-populated with current site data.
+4. Migrated images in `public/images/` (if currently located in `src/assets/`).
+5. Refactored React 19 components reading from `src/content/` with safe GitHub Pages image URL resolution.
+6. Brief setup instructions at the end covering how to register the GitHub OAuth App and connect a Cloudflare Worker (`sveltia-cms-auth`) to complete GitHub login in production.

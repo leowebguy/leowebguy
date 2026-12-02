@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+# Note on local development:
+# Sveltia CMS natively uses the browser File System Access API ("Work with Local Repository" button
+# on http://localhost:3000/admin/) without needing a separate local_backend proxy server.
+backend:
+  name: github
+  repo: leowebguy/leowebguy
+  branch: main
+  base_url: https://sveltia-cms-auth.leowebguy.workers.dev
+
+site_url: https://leowebguy.com
+app_title: leowebguy Content Manager
+
+media_folder: public/images
+public_folder: /images
+
+asset_collections:
+  - name: icons
+    label: Tech Stack Icons
+    media_folder: public/svg
+    public_folder: /svg
+
+output:
+  json:
+    indent_style: space
+    indent_size: 2
+
+collections:
+  - name: site_content
+    label: Site Content
+    description: Manage site copy, profile imagery, skills icons, and contact modal text.
+    files:
+      - name: home
+        label: Home Page
+        file: src/content/home.json
+        fields:
+          - name: pageTitle
+            label: Browser Tab Title
+            widget: string
+            hint: Text displayed in the browser tab title.
+          - name: headline
+            label: Hero Headline / Bio
+            widget: text
+            hint: Main introductory bio paragraph displayed on the portfolio card.
+          - name: profileImage
+            label: Profile Photo
+            widget: object
+            fields:
+              - name: src
+                label: Photo
+                widget: image
+                hint: Square portrait photo recommended (uploaded to public/images).
+              - name: alt
+                label: Alt Text
+                widget: string
+                hint: Accessible description of the profile photo.
+          - name: technologies
+            label: Technologies & Skills
+            label_singular: Technology
+            widget: list
+            summary: "{{fields.name}}"
+            hint: Technology icons displayed on the card. Enable "Row Divider" on an item to start a new row on desktop.
+            fields:
+              - name: name
+                label: Name
+                widget: string
+                hint: Technology name shown on hover tooltip (or identifier for a row divider).
+              - name: icon
+                label: Icon
+                widget: image
+                required: false
+                hint: Choose an SVG/image from Tech Stack Icons or upload a new image. Leave empty when "Row Divider" is enabled.
+              - name: isDivider
+                label: Row Divider
+                widget: boolean
+                default: false
+                required: false
+                hint: Enable to insert a desktop row break instead of rendering an icon.
+          - name: socialLinks
+            label: Social Profile URLs
+            widget: object
+            hint: External profile URLs linked from the social buttons.
+            fields:
+              - name: githubUrl
+                label: GitHub URL
+                widget: string
+                hint: URL to your GitHub profile.
+              - name: linkedinUrl
+                label: LinkedIn URL
+                widget: string
+                hint: URL to your LinkedIn profile.
+              - name: stackoverflowUrl
+                label: Stack Overflow URL
+                widget: string
+                hint: URL to your Stack Overflow profile.
+
+      - name: contact
+        label: Contact Modal
+        file: src/content/contact.json
+        fields:
+          - name: title
+            label: Modal Heading
+            widget: string
+            hint: Heading displayed at the top of the contact modal.
+          - name: closeAriaLabel
+            label: Close Button Accessible Label
+            widget: string
+            hint: Screen-reader label for the close button.
+          - name: namePlaceholder
+            label: Name Field Placeholder
+            widget: string
+            hint: Placeholder text inside the required name input.
+          - name: emailPlaceholder
+            label: Email Field Placeholder
+            widget: string
+            hint: Placeholder text inside the required email input.
+          - name: phonePlaceholder
+            label: Phone Field Placeholder
+            widget: string
+            hint: Placeholder text inside the optional phone input.
+          - name: messagePlaceholder
+            label: Message Field Placeholder
+            widget: string
+            hint: Placeholder text inside the required message textarea.
+          - name: submitLabel
+            label: Submit Button Label
+            widget: string
+            hint: Text shown on the submit button.
+          - name: submittingLabel
+            label: Submitting Button Label
+            widget: string
+            hint: Text shown on the submit button while sending.
+          - name: successMessage
+            label: Success Message
+            widget: text
+            hint: Confirmation message displayed after a message is sent. Line breaks are preserved.
+          - name: errorMessage
+            label: Error Message
+            widget: text
+            hint: Fallback error message displayed if sending fails.

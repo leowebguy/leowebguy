@@ -1,0 +1,12 @@
+{
+  "title": "Reach out",
+  "closeAriaLabel": "Close",
+  "namePlaceholder": "Name (required)",
+  "emailPlaceholder": "Email (required)",
+  "phonePlaceholder": "Phone",
+  "messagePlaceholder": "Your message here (required)",
+  "submitLabel": "Send",
+  "submittingLabel": "Sending...",
+  "successMessage": "Thanks for your message!\nI'll reach out as soon as possible",
+  "errorMessage": "Sorry, something went wrong. Please send an email to leowebguy@gmail.com"
+}
