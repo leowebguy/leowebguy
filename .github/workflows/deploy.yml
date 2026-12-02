@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,23 +15,27 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-#env:
-#  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-#  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v6
+      - name: Setup Node
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
+          cache: 'npm'
 
-      - run: npm ci
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
-      - run: npm run build
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
         env:
           VITE_EMAIL_API_URL: "https://resend-mailer-app-i2w6i.ondigitalocean.app/email/send"
           VITE_EMAIL_API_KEY: "935f2c4b-540a-4a70-a3e7-248e898078f7"
@@ -38,13 +43,43 @@ jobs:
           VITE_RECAPTCHA_KEY: "6LcreHwtAAAAANVIAcZhCTKTALkaNI9Ad7gzaZ8G"
           GITHUB_RUN_ID: ${{ github.run_id }}
 
-      - uses: actions/upload-pages-artifact@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
           path: './dist'
 
-      - uses: actions/deploy-pages@v5
+      - name: Notify console (failure)
+        if: failure()
+        run: |
+          curl -X POST "https://console.leowebguy.com/api/workflows" \
+            -H "Authorization: Bearer ${{ secrets.CONSOLE_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "id": "${{ github.run_id }}",
+              "workflowName": "${{ github.workflow }}",
+              "repository": "${{ github.repository }}",
+              "branch": "${{ github.ref_name }}",
+              "event": "${{ github.event_name }}",
+              "status": "completed",
+              "conclusion": "${{ job.status }}",
+              "commitSha": "${{ github.sha }}",
+              "actor": "${{ github.actor }}",
+              "htmlUrl": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+              "runNumber": ${{ github.run_number }}
+            }'
 
-      - name: console
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Notify console
         if: always()
         run: |
           curl -X POST "https://console.leowebguy.com/api/workflows" \
