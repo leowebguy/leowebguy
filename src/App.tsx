@@ -103,7 +103,7 @@ export default function App() {
                                     <LinkedinIcon className="w-5 h-5"/>
                                 </a>
                                 <a
-                                    href="//stackoverflow.com/users/3058927/leo-leoncio"
+                                    href="//stackoverflow.com/users/leo-leoncio"
                                     target="_blank"
                                     rel="noreferrer"
                                     className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white hover:border-slate-500 transition-colors"
