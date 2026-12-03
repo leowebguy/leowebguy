@@ -8,6 +8,8 @@ This document outlines the technical architecture, project organization, environ
 
 - **Core Framework**: [React](https://react.dev/) (v19) with [TypeScript](https://www.typescriptlang.org/)
 - **Build Tool & Dev Server**: [Vite](https://vitejs.dev/) (v8)
+- **Testing**: [Vitest](https://vitest.dev/) (v4) with `@testing-library/react` & `jsdom`
+- **CMS**: [Sveltia CMS](https://sveltiacms.app/) (`@sveltia/cms`) Git-based headless CMS at `/admin/`
 - **Styling**: [TailwindCSS](https://tailwindcss.com/) (v3), PostCSS, Autoprefixer, Sass
 - **Icons & UI**: [Lucide React](https://lucide.dev/) icon library
 - **Security & Validation**: `react-google-recaptcha-v3` for reCAPTCHA integration
@@ -23,7 +25,7 @@ leowebguy/
 ├── .agents/                    # Agent customizations, skills, and hooks
 │   ├── hooks.json              # Agent lifecycle hook definitions (e.g. Stop event)
 │   ├── telemetry.js            # Telemetry logger script sending session metrics
-│   └── skills/                 # Repository skills (email-service, frontend-design, react)
+│   └── skills/                 # Repository skills (email-service, frontend-design, sveltia-cms, vercel-react-best-practices, vercel-composition-patterns, web-design-guidelines, vite, vitest)
 ├── public/                     # Static assets (SVG icons, favicons)
 ├── src/
 │   ├── main.tsx                # App entry point with ReCaptchaProvider wrapper

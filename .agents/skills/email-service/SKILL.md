@@ -74,7 +74,7 @@ const response = await fetch(API_URL, {
 Main entrypoint for sending email notifications. Orchestrates form data validation, silent anti-spam filtering, and sends styled emails to the admin recipient (`VITE_EMAIL_TO`).
 
 ```typescript
-import { sendEmail } from '@/services/email';
+import { sendEmail } from '../services/email';
 
 const result = await sendEmail({
   name: 'John Doe',

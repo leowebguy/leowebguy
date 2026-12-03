@@ -1,16 +1,16 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
-
 # Note on local development:
 # Sveltia CMS natively uses the browser File System Access API ("Work with Local Repository" button
 # on http://localhost:3000/admin/) without needing a separate local_backend proxy server.
+
+app_title: leowebguy Content Manager
+site_url: https://leowebguy.com
+
 backend:
   name: github
   repo: leowebguy/leowebguy
   branch: main
   base_url: https://sveltia-cms-auth.leowebguy.workers.dev
-
-site_url: https://leowebguy.com
-app_title: leowebguy Content Manager
 
 media_folder: public/images
 public_folder: /images
